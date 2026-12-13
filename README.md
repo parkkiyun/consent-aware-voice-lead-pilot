@@ -9,7 +9,14 @@ A small, dependency-free Node.js service that demonstrates a real Vapi integrati
 1. Open the [live zero-network demo](https://parkkiyun.github.io/consent-aware-voice-lead-pilot/), run the synthetic lead, then withdraw follow-up consent and confirm that no CRM payload is produced.
 2. Open the [public test runs](https://github.com/parkkiyun/consent-aware-voice-lead-pilot/actions/workflows/test.yml) and confirm the latest `main` run is green.
 3. Open the [Swiss HVAC exact-match quote prototype](https://parkkiyun.github.io/consent-aware-voice-lead-pilot/swiss-hvac-quote.html) and confirm that an unknown line remains unpriced.
-4. Run `npm test` locally to reproduce the same twenty checks without credentials or paid services.
+4. Try the [Gumroad → Airtable replay](https://parkkiyun.github.io/consent-aware-voice-lead-pilot/gumroad-replay.html). Retry after a lost reply, then replay the 103 sales. The second pass should write zero rows.
+5. Run `npm test` locally without credentials or paid services.
+
+### Sales replay
+
+The [browser example](https://parkkiyun.github.io/consent-aware-voice-lead-pilot/gumroad-replay.html) and [12 HTTP checks](gumroad-replay.test.mjs) use the same [sync function](gumroad-sales.js). Select **Wrong price** to see a successful write with the wrong amount, then repair just that row. Sales 001 and 018 have the same buyer. Refund 001 and check 018 separately.
+
+All orders are synthetic. The browser keeps the rows in memory. Run `node --test gumroad-replay.test.mjs` for the loopback HTTP version. This Codex-built example uses stand-ins for both services and assumes one writer. Real account access, field types, rate limits and scheduling are outside this demonstration.
 
 | Buyer requirement | Inspectable implementation | Executable proof |
 |---|---|---|

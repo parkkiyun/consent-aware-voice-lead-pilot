@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Gumroad → Airtable · Replay a failed import</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;background:#f6f5ef;color:#172c28;margin:0}
+main{width:min(890px,92%);margin:auto;padding:32px 0}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cbcfc5;padding-bottom:18px;font-weight:700;letter-spacing:-.02em}
+.logo{display:inline-flex;align-items:center;gap:10px}
+.badge,.label,th,.metric span{font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.055em;text-transform:uppercase}
+.badge{padding:4px 9px;border-radius:5px;background:#e1e8de;color:#365345}
+h1{font:normal clamp(36px,6vw,57px)/1.08 Georgia,serif;margin:28px 0 10px;letter-spacing:-.045em}
+p{margin:0} .muted,small,footer{color:#53635e}.muted{max-width:700px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:25px 0 12px}
+button,select{font:600 14px/1.4 system-ui,sans-serif;cursor:pointer;color:inherit;border:1px solid #b9c2b8;border-radius:8px;padding:11px 15px;background:transparent;min-height:44px}
+button:hover,select:hover{background:#e2e8dd}button[aria-pressed=true]{border-color:#174b3b;background:#dceae2;color:#114333}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #2e6abd;outline-offset:3px}
+#next{background:#164f41;color:white;border:1px solid #164f41;min-width:166px}#next:hover{background:#093428}
+#reset{font-weight:500;margin-left:auto;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.panel{background:white;border:1px solid #d3d8d0;border-radius:14px;box-shadow:0 5px 15px #21322805;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:21px 0}
+.metric{display:grid;padding:0 24px;gap:2px}.metric+.metric{border-left:1px solid #dee2d9}
+.metric span,th,.label{color:#53635e}strong{font-variant-numeric:tabular-nums}
+.metric strong{font-size:clamp(26px,5vw,38px);line-height:1.16;letter-spacing:-.04em}
+.strip{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:0 24px 22px}
+.strip i{display:block;height:9px;border-radius:2px;background:#e7ebe6}
+i.ok{background:#228067}i.warn{background:#cf662f}
+#banner{background:#fdf1e6;padding:19px 24px;gap:16px}
+#banner.good{background:#e4f3eb}#banner div{flex:1 1 320px}#banner p{font-size:14px;color:#364941;margin-top:4px}
+#event{font-size:18px;letter-spacing:-.02em}
+h2{font-size:19px;margin:0;letter-spacing:-.03em}
+.inspect{margin:26px 0 12px}select{background:white;padding:8px 12px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;table-layout:fixed}
+td,th{padding:9px 18px;overflow-wrap:anywhere}th{background:#eef1e9}th:first-child{width:27%}td{border-top:1px solid #e4e8e1;font-variant-numeric:tabular-nums}td:first-child{color:#53635e}td.wrong{background:#fff0da;color:#934418;font-weight:650}
+.note{font-size:14px;color:#4b5b55;margin:9px 0 16px}
+#history{font-size:14px;padding-left:22px}li{margin:4px 0}details{margin:20px 0}summary{cursor:pointer;font-size:15px;font-weight:600}footer{border-top:1px solid #cbd3c9;padding-top:16px;font-size:13px}a{color:#125941;text-underline-offset:3px}
+@media(max-width:570px){main{padding:18px 0}header{gap:6px;padding-bottom:14px}.badge{font-size:10px}.muted{font-size:15px}h1{margin-top:20px}nav{margin-top:19px;gap:4px}nav button,#reset{font-size:13px;padding:8px 9px}.metric{padding:0 10px}.metric span,th{font-size:10px;letter-spacing:.01em}.stats{padding:16px 0}.strip{margin:0 10px 15px;gap:2px}#banner{padding:16px}#next{width:100%}.inspect{margin:19px 0 10px}td,th{padding:8px;font-size:12px}th{font-size:10px}td{line-height:1.4}h2{font-size:17px}select{font-size:14px;max-width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="logo"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#164f41"/><path d="M7 9h14M7 14h7m-7 5h4m4-1 2 2 5-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Gumroad → Airtable</span><span class="badge">Simulated data</span></header>
+<h1>Can I safely run it again?</h1>
+<p class="muted">103 sales. 17 buyers. Two pages overlap by one order. Break the import, then check what actually made it into the table.</p>
+<nav aria-label="Failure scenario"><button type="button" id="drop" aria-pressed="true">Lost reply</button><button type="button" id="price" aria-pressed="false">Wrong price</button><button type="button" id="reset">Reset</button></nav>
+<section class="panel" aria-label="Run report">
+<div class="stats">
+<div class="metric"><span>Source IDs</span><strong id="source">–</strong></div>
+<div class="metric"><span>Stored IDs</span><strong id="stored">–</strong></div>
+<div class="metric"><span>Rows written</span><strong id="writes">–</strong></div>
+</div>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<div class="row" id="banner"><div aria-live="polite"><strong id="event">Starting the simulation…</strong><p id="explain">This example runs entirely in your browser.</p></div><button id="next" type="button" disabled>Retry</button></div>
+</section>
+<div class="row inspect"><h2>Compare one sale</h2><select aria-label="Inspect sale" id="sample"></select></div>
+<section class="panel" aria-label="Field comparison">
+<table><thead><tr><th>Field</th><th>Gumroad</th><th>Airtable</th></tr></thead><tbody id="diff"></tbody></table>
+</section>
+<p class="note">Sales 001 and 018 share a buyer. They stay separate because each has its own sale ID. The contact flag belongs to that sale. No emails are sent.</p>
+<details><summary>Run history</summary><ol id="history"></ol></details>
+<footer><span>Local simulation · No store, API keys or uploads · Built with Codex</span><a href="https://github.com/parkkiyun/consent-aware-voice-lead-pilot/blob/main/gumroad-replay.test.mjs">Inspect the HTTP tests ↗</a></footer>
+<noscript>Enable JavaScript to run this example.</noscript>
+</main>
+<script type="module">
+import {sync, target} from './gumroad-sales.js'
+const $ = id => document.getElementById(id)
+const id = i => 'S-' + String(i+1).padStart(3,'0')
+const selection = $('sample')
+let sales, mode, action, fault, writes
+const rows = new Map()
+for (let i=0;i<103;i++) selection.add(new Option('Sale '+id(i),String(i)))
+
+function compare() {
+  const sale=sales[Number(selection.value)]
+  const row=rows.get(sale.id)
+  const money = x => '$'+(x/100).toFixed(2)
+  const time = x => new Date(x).toISOString().slice(0,16).replace('T',' ')
+  const yesNo = x => x?'Yes':'No'
+  const pairs=[
+    ['Sale ID',sale.id,row?.['Sale ID']],
+    ['Buyer',sale.email,row?.Email],
+    ['Sold (UTC)',time(sale.created_at),row && time(row['Sold UTC'])],
+    ['Product',sale.product_id,row?.['Product ID']],
+    ['Price (USD)',money(sale.price),row && money(row['Price (USD cents)'])],
+    ['Refunded',yesNo(sale.refunded),row && yesNo(row['Full refund'])],
+    ['Contact OK',yesNo(sale.can_contact),row && yesNo(row['Can contact'])]
+  ]
+  $('diff').replaceChildren()
+  for (const [label,source,stored] of pairs) {
+    const tr=$('diff').insertRow()
+    tr.insertCell().textContent=label
+    tr.insertCell().textContent=source
+    const cell=tr.insertCell()
+    cell.textContent=stored??'Missing'
+    if(source!==stored) cell.className='wrong'
+  }
+}
+
+// Same adapter contract as the loopback HTTP tests. No network requests.
+async function adapter(path,body) {
+  if(path==='/v2/sales') return {success:true,sales:sales.slice(0,100),next_page_key:'last'}
+  if(path==='/v2/sales?page_key=last') return {success:true,sales:sales.slice(99)}
+  if(!body && (path===target || path.startsWith(target+'?offset='))) {
+    const i=Number(path.split('offset=')[1]||0)
+    return {records:[...rows.values()].slice(i,i+50).map(fields=>({fields:{...fields}})),
+      offset:i+50<rows.size?String(i+50):undefined}
+  }
+  if(path!==target || !body?.records?.length || body.records.length>10 ||
+     body.performUpsert?.fieldsToMergeOn?.join()!=='Sale ID') throw Error('Invalid request')
+  for(const {fields} of body.records) {
+    rows.set(fields['Sale ID'],{...fields})
+    writes++
+  }
+  if(fault==='drop') {fault=null;throw Error('Lost response')}
+  if(fault==='price') {fault=null;rows.get(id(0))['Price (USD cents)']=123}
+  return {records:body.records}
+}
+
+function show(title,explanation,button,next,ok=false) {
+  $('event').textContent=title
+  $('explain').textContent=explanation
+  $('next').textContent=button
+  $('next').disabled=false
+  $('banner').classList.toggle('good',ok)
+  action=next
+  const record=document.createElement('li')
+  record.textContent=title+' — '+rows.size+' stored, '+writes+' written.'
+  $('history').append(record)
+}
+async function run(step) {
+  $('next').disabled=true
+  writes=0
+  if(step==='refund') {
+    Object.assign(sales[0],{refunded:true,can_contact:false})
+    selection.value='0'
+  }
+  let result, error
+  try {result=await sync(adapter)} catch (e) {error=e.message}
+  $('source').textContent=new Set(sales.map(s=>s.id)).size
+  $('stored').textContent=rows.size
+  $('writes').textContent=writes
+  $('strip').replaceChildren()
+  for(let i=0;i<sales.length;i+=10) {
+    const batch=sales.slice(i,i+10)
+    const segment=document.createElement('i')
+    if(batch.every(s=>rows.has(s.id))) segment.className=
+      batch.every(s=>rows.get(s.id)['Price (USD cents)']===s.price)?'ok':'warn'
+    $('strip').append(segment)
+  }
+  if(error==='Lost response') {
+    selection.value='10'
+    show('The reply never arrived.','The first 10 sales were saved before the connection dropped. Sale 011 is still missing. Retry to fill the gaps.','Retry import','recover')
+  } else if(error==='Read-back mismatch: Price (USD cents)') {
+    selection.value='0'
+    show('The import said OK. One price is wrong.','Reading every saved field caught a $1.23 price on sale 001. Check the original below, then run the comparison again.','Repair and verify','recover')
+  } else if(error) {
+    show('Check failed.',error,'Try again','recover')
+  } else if(step==='refund') {
+    show('Sale 001 updated.','One refund and a withdrawal of contact permission changed a single row. Sale 018 still has the same buyer.','Replay all sales','replay',true)
+  } else if(step==='replay' && writes===0) {
+    const done=!!sales[0].refunded
+    show('No duplicate sales. No new writes.',result.verified+' sales matched on every mapped field.'+
+      (done?' The refund was preserved.':' Now refund sale 001 and turn off contact permission for that sale.'),
+      done?'Start over':'Refund + opt out',done?'reset':'refund',true)
+  } else {
+    show(result.verified+' sales verified.',writes+(writes===1?' row was':' rows were')+' written this run. Replay the entire import to check for duplicates.','Replay all sales','replay',true)
+  }
+  compare()
+}
+function start(scenario) {
+  mode=scenario
+  fault=scenario
+  rows.clear()
+  $('history').replaceChildren()
+  for (const button of ['price','drop']) $(button).setAttribute('aria-pressed',String(button===mode))
+  sales=Array.from({length:103},(_,i)=>({
+    id:id(i),email:'b'+(i%17+1)+'@demo.test',product_id:'book-'+(i%7+1),
+    created_at:new Date(Date.UTC(2026,11,10,8,i)).toISOString(),price:1400+25*i,
+    currency:'usd',can_contact:i%3!==1,refunded:false
+  }))
+  return run('first')
+}
+selection.addEventListener('change',compare)
+$('drop').onclick=()=>start('drop')
+$('price').onclick=()=>start('price')
+$('reset').onclick=()=>start(mode)
+$('next').onclick=()=>action==='reset'?start(mode):run(action)
+start('drop')
+</script>
+</body>
+</html>
